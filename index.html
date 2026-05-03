@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGNAL — Symbolic Reasoning & Clarity System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Editorial+New:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #EBEBEB;
+    --ink: #323232;
+    --ink-dim: #888880;
+    --ink-faint: #bbbbb5;
+    --lime: #C4CE48;
+    --lime-dim: #a8b23a;
+    --surface: #E0E0D8;
+    --surface-dark: #2a2a2a;
+    --ink-dark: #E8E8E2;
+    --ink-dim-dark: #9a9a92;
+    --border: rgba(50,50,50,0.14);
+    --border-strong: rgba(50,50,50,0.28);
+    --serif: 'Editorial New', 'Georgia', serif;
+    --mono: 'DM Mono', 'Courier New', monospace;
+    --transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(235,235,235,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .nav-logo span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--lime);
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+    margin-bottom: 2px;
+  }
+
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-cta {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 9px 20px;
+    border: 0.5px solid var(--ink);
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--mono);
+    color: var(--ink);
+    transition: all 0.25s;
+  }
+
+  .nav-cta:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--serif);
+    font-size: clamp(120px, 18vw, 260px);
+    font-weight: 400;
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 0.5px rgba(50,50,50,0.08);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    align-items: end;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-left h1 {
+    font-family: var(--serif);
+    font-size: clamp(42px, 6vw, 84px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+
+  .hero-left h1 em {
+    font-style: italic;
+    color: var(--ink-dim);
+  }
+
+  .hero-tagline {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-dim);
+    letter-spacing: 0.04em;
+    max-width: 380px;
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+
+  .hero-cta-group {
+    display: flex; gap: 16px; align-items: center;
+  }
+
+  .btn-primary {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none; cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn-primary:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .btn-ghost {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    background: transparent;
+    color: var(--ink-dim);
+    border: 0.5px solid var(--border-strong);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn-ghost:hover { color: var(--ink); border-color: var(--ink); }
+
+  .hero-right {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 24px;
+  }
+
+  .hero-stat {
+    text-align: right;
+  }
+
+  .hero-stat .num {
+    font-family: var(--serif);
+    font-size: 56px;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1;
+    color: var(--ink-dim);
+    letter-spacing: -0.02em;
+  }
+
+  .hero-stat .label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+
+  .hero-rule {
+    width: 100%;
+    height: 0.5px;
+    background: var(--border-strong);
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative; z-index: 2;
+    margin-bottom: 40px;
+  }
+
+  .hero-meta-item {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .signal-indicator {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .signal-dot {
+    width: 5px; height: 5px;
+    background: var(--lime);
+    border-radius: 50%;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 0 48px;
+  }
+
+  /* SECTION COMMONS */
+  section {
+    padding: 96px 48px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 48px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 24px; height: 0.5px;
+    background: var(--ink-faint);
+  }
+
+  /* PHILOSOPHY */
+  .philosophy {
+    background: var(--ink);
+    color: var(--ink-dark);
+  }
+
+  .philosophy .section-label {
+    color: rgba(232,232,226,0.35);
+  }
+
+  .philosophy .section-label::before {
+    background: rgba(232,232,226,0.35);
+  }
+
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .philosophy-left h2 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4vw, 54px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink-dark);
+    margin-bottom: 32px;
+  }
+
+  .philosophy-left p {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink-dim-dark);
+    max-width: 420px;
+  }
+
+  .philosophy-right {
+    padding-top: 8px;
+  }
+
+  .philosophy-principle {
+    padding: 28px 0;
+    border-top: 0.5px solid rgba(232,232,226,0.1);
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .principle-num {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: rgba(232,232,226,0.3);
+    padding-top: 3px;
+  }
+
+  .principle-text {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink-dim-dark);
+  }
+
+  .principle-text strong {
+    color: var(--ink-dark);
+    font-weight: 500;
+  }
+
+  /* WHAT IS / IS NOT */
+  .what-section {
+    background: var(--bg);
+  }
+
+  .what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .what-col {
+    padding: 48px 40px;
+    background: var(--surface);
+  }
+
+  .what-col:last-child {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+  }
+
+  .what-col h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 32px;
+  }
+
+  .what-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 12px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .what-icon {
+    width: 16px; height: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .what-item p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-dim);
+  }
+
+  /* SERVICES */
+  .services-section {
+    background: var(--bg);
+  }
+
+  .services-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    margin-bottom: 64px;
+  }
+
+  .services-header h2 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.5vw, 48px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .services-header p {
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.85;
+    padding-top: 8px;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+
+  .service-card {
+    background: var(--surface);
+    padding: 36px 28px;
+    display: flex; flex-direction: column;
+    min-height: 380px;
+    transition: background 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--lime);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+
+  .service-card:hover::after { transform: scaleX(1); }
+  .service-card:hover { background: #d8d8d0; }
+
+  .service-card.featured {
+    background: var(--ink);
+    color: var(--ink-dark);
+  }
+
+  .service-card.featured .service-desc { color: var(--ink-dim-dark); }
+  .service-card.featured .service-price { color: var(--ink-dark); }
+  .service-card.featured .service-type { color: rgba(232,232,226,0.4); }
+  .service-card.featured::after { background: var(--lime); }
+
+  .service-type {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 28px;
+  }
+
+  .service-name {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .service-desc {
+    font-size: 12px;
+    color: var(--ink-dim);
+    line-height: 1.75;
+    margin-bottom: 32px;
+  }
+
+  .service-features {
+    list-style: none;
+    margin-bottom: 28px;
+  }
+
+  .service-features li {
+    font-size: 11px;
+    color: var(--ink-dim);
+    padding: 6px 0;
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .service-features li::before {
+    content: '—';
+    color: var(--ink-faint);
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .service-card.featured .service-features li {
+    border-color: rgba(232,232,226,0.1);
+    color: var(--ink-dim-dark);
+  }
+
+  .service-price {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    color: var(--ink-dim);
+  }
+
+  .service-price .currency {
+    font-size: 14px;
+    font-style: normal;
+    vertical-align: super;
+  }
+
+  /* PROCESS */
+  .process-section {
+    background: var(--surface);
+  }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    margin-top: 48px;
+    position: relative;
+  }
+
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 10%; right: 10%;
+    height: 0.5px;
+    background: var(--border-strong);
+  }
+
+  .process-step {
+    padding: 0 16px;
+    text-align: center;
+  }
+
+  .step-num {
+    width: 56px; height: 56px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    background: var(--surface);
+    margin: 0 auto 24px;
+    position: relative; z-index: 2;
+    transition: all 0.3s;
+  }
+
+  .process-step:hover .step-num {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .step-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .step-desc {
+    font-size: 12px;
+    color: var(--ink-dim);
+    line-height: 1.7;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-section {
+    background: var(--bg);
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .testimonial {
+    background: var(--surface);
+    padding: 40px 32px;
+  }
+
+  .testimonial-text {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+
+  .testimonial-meta {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+
+  /* FAQ */
+  .faq-section {
+    background: var(--bg);
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
+  }
+
+  .faq-left h2 {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  .faq-left p {
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.8;
+  }
+
+  .faq-item {
+    border-top: 0.5px solid var(--border);
+    cursor: pointer;
+  }
+
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    transition: color 0.2s;
+  }
+
+  .faq-q:hover { color: var(--ink-dim); }
+
+  .faq-toggle {
+    width: 20px; height: 20px;
+    flex-shrink: 0;
+    position: relative;
+    margin-left: 24px;
+  }
+
+  .faq-toggle::before,
+  .faq-toggle::after {
+    content: '';
+    position: absolute;
+    background: var(--ink-dim);
+    transition: transform 0.3s, opacity 0.3s;
+  }
+
+  .faq-toggle::before {
+    width: 14px; height: 0.5px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .faq-toggle::after {
+    width: 0.5px; height: 14px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .faq-item.open .faq-toggle::after { transform: translate(-50%, -50%) rotate(90deg); opacity: 0; }
+
+  .faq-a {
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.85;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s;
+  }
+
+  .faq-item.open .faq-a {
+    max-height: 200px;
+    padding-bottom: 20px;
+  }
+
+  /* SUBMISSION FORM */
+  .submit-section {
+    background: var(--ink);
+    color: var(--ink-dark);
+  }
+
+  .submit-section .section-label {
+    color: rgba(232,232,226,0.3);
+  }
+
+  .submit-section .section-label::before {
+    background: rgba(232,232,226,0.3);
+  }
+
+  .submit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .submit-left h2 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.5vw, 46px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink-dark);
+    margin-bottom: 28px;
+  }
+
+  .submit-left p {
+    font-size: 13px;
+    color: var(--ink-dim-dark);
+    line-height: 1.85;
+    margin-bottom: 40px;
+  }
+
+  .disclaimer {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: rgba(232,232,226,0.3);
+    line-height: 1.7;
+    border-top: 0.5px solid rgba(232,232,226,0.1);
+    padding-top: 20px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(232,232,226,0.4);
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(232,232,226,0.15);
+    color: var(--ink-dark);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    border-radius: 0;
+  }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder {
+    color: rgba(232,232,226,0.2);
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--lime);
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .form-group select option {
+    background: var(--ink);
+    color: var(--ink-dark);
+  }
+
+  .service-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .service-opt {
+    padding: 12px 16px;
+    border: 0.5px solid rgba(232,232,226,0.15);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    background: transparent;
+    color: rgba(232,232,226,0.5);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .service-opt:hover,
+  .service-opt.active {
+    border-color: var(--lime);
+    color: var(--ink-dark);
+    background: rgba(196,206,72,0.08);
+  }
+
+  .service-opt .opt-price {
+    display: block;
+    font-size: 10px;
+    color: rgba(196,206,72,0.6);
+    margin-top: 4px;
+    letter-spacing: 0;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--lime);
+    color: var(--ink);
+    border: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 8px;
+  }
+
+  .submit-btn:hover { background: #d4de58; }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(232,232,226,0.4);
+    padding: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 0.5px solid rgba(232,232,226,0.08);
+  }
+
+  .footer-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dark);
+    margin-bottom: 8px;
+  }
+
+  .footer-sub {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(232,232,226,0.3);
+  }
+
+  .footer-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(232,232,226,0.3);
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--ink-dark); }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* TICKER */
+  .ticker-strip {
+    background: var(--lime);
+    padding: 10px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-content {
+    display: inline-block;
+    animation: ticker 30s linear infinite;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* CURSOR */
+  body { cursor: default; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    section { padding: 64px 20px; }
+    .section-divider { margin: 0 20px; }
+    .hero { padding: 0 20px 60px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-meta { display: none; }
+    .philosophy-grid,
+    .services-header,
+    .faq-grid,
+    .submit-grid { grid-template-columns: 1fr; gap: 40px; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .process-steps::before { display: none; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .what-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 24px; align-items: flex-start; }
+    .form-row { grid-template-columns: 1fr; }
+    .service-selector { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span></span>Signal</div>
+  <ul class="nav-links">
+    <li><a href="#philosophy">Framework</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#journal">Journal</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('submit').scrollIntoView({behavior:'smooth'})">Submit a request</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg-text">Signal</div>
+  <div class="hero-meta">
+    <span class="hero-meta-item">Symbolic Reasoning System — v4.1</span>
+    <div class="signal-indicator">
+      <div class="signal-dot"></div>
+      <span class="hero-meta-item">Accepting submissions</span>
+    </div>
+    <span class="hero-meta-item">48h standard response</span>
+  </div>
+  <div class="hero-rule"></div>
+  <div class="hero-grid">
+    <div class="hero-left">
+      <h1>You do not need<br>more information.<br><em>You need clearer<br>structure.</em></h1>
+      <p class="hero-tagline">A private symbolic reasoning system for people navigating decisions, recurring patterns, and internal conflicts.</p>
+      <div class="hero-cta-group">
+        <button class="btn-primary" onclick="document.getElementById('submit').scrollIntoView({behavior:'smooth'})">Begin a session</button>
+        <button class="btn-ghost" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">View services</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-stat">
+        <div class="num">04</div>
+        <div class="label">Service tiers</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">∞</div>
+        <div class="label">Flexible pricing</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">48h</div>
+        <div class="label">Standard response</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-strip">
+  <span class="ticker-content">Pattern Recognition &nbsp;·&nbsp; Symbolic Interpretation &nbsp;·&nbsp; Decision Architecture &nbsp;·&nbsp; Perspective Analysis &nbsp;·&nbsp; Structural Clarity &nbsp;·&nbsp; Reflective Mapping &nbsp;·&nbsp; Cognitive Framework &nbsp;·&nbsp; Internal Signal Reading &nbsp;·&nbsp; Pattern Recognition &nbsp;·&nbsp; Symbolic Interpretation &nbsp;·&nbsp; Decision Architecture &nbsp;·&nbsp; Perspective Analysis &nbsp;·&nbsp; Structural Clarity &nbsp;·&nbsp; Reflective Mapping &nbsp;·&nbsp; Cognitive Framework &nbsp;·&nbsp; Internal Signal Reading &nbsp;·&nbsp;</span>
+</div>
+
+<!-- PHILOSOPHY -->
+<section class="philosophy" id="philosophy">
+  <div class="section-label">Framework</div>
+  <div class="philosophy-grid">
+    <div class="philosophy-left reveal">
+      <h2>Not prediction.<br><em>Structured<br>interpretation.</em></h2>
+      <p>Most confusion is not a lack of information. It is a lack of structure — an inability to see the relationship between what you know, what you feel, and what you're actually asking.</p>
+      <br>
+      <p>This system applies symbolic frameworks and pattern recognition to externalize your internal architecture. The result is not an answer. It is a map.</p>
+    </div>
+    <div class="philosophy-right reveal">
+      <div class="philosophy-principle">
+        <span class="principle-num">01</span>
+        <p class="principle-text"><strong>Symbolic systems as mirrors.</strong> I Ching, Zi Wei Dou Shu, archetypal structures, and probabilistic pattern mapping are tools for generating perspective — not oracles for generating truth.</p>
+      </div>
+      <div class="philosophy-principle">
+        <span class="principle-num">02</span>
+        <p class="principle-text"><strong>The question behind the question.</strong> What you bring is rarely the real question. The work is finding the structure underneath.</p>
+      </div>
+      <div class="philosophy-principle">
+        <span class="principle-num">03</span>
+        <p class="principle-text"><strong>Restraint as precision.</strong> We do not interpret more than the signal supports. Overreach is a failure mode. Precision requires knowing where the map ends.</p>
+      </div>
+      <div class="philosophy-principle">
+        <span class="principle-num">04</span>
+        <p class="principle-text"><strong>You already know.</strong> The purpose of this system is not to tell you what to do. It is to make visible what you have not yet been able to see clearly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- WHAT IS / IS NOT -->
+<section class="what-section">
+  <div class="section-label">Positioning</div>
+  <div class="what-grid reveal">
+    <div class="what-col">
+      <h3>This is</h3>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#C4CE48" stroke-width="0.5"/>
+          <path d="M5 8l2 2 4-4" stroke="#C4CE48" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Symbolic pattern analysis and structured interpretation of complex personal situations</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#C4CE48" stroke-width="0.5"/>
+          <path d="M5 8l2 2 4-4" stroke="#C4CE48" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Decision architecture — helping you see the shape of a choice before making it</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#C4CE48" stroke-width="0.5"/>
+          <path d="M5 8l2 2 4-4" stroke="#C4CE48" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Perspective amplification — multiple frameworks applied to the same situation</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#C4CE48" stroke-width="0.5"/>
+          <path d="M5 8l2 2 4-4" stroke="#C4CE48" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Reflective questioning designed to surface what you already know but cannot access</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#C4CE48" stroke-width="0.5"/>
+          <path d="M5 8l2 2 4-4" stroke="#C4CE48" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>A private, asynchronous, written practice — no live calls, no performance</p>
+      </div>
+    </div>
+    <div class="what-col">
+      <h3>This is not</h3>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#888880" stroke-width="0.5"/>
+          <path d="M10 6L6 10M6 6l4 4" stroke="#888880" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Psychotherapy, psychiatric care, or mental health treatment of any kind</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#888880" stroke-width="0.5"/>
+          <path d="M10 6L6 10M6 6l4 4" stroke="#888880" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Legal, financial, or medical advice — consult licensed professionals for these</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#888880" stroke-width="0.5"/>
+          <path d="M10 6L6 10M6 6l4 4" stroke="#888880" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Predictive certainty — outputs are perspectives and interpretations, never guarantees</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#888880" stroke-width="0.5"/>
+          <path d="M10 6L6 10M6 6l4 4" stroke="#888880" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Fortune telling, psychic reading, or supernatural claims of any nature</p>
+      </div>
+      <div class="what-item">
+        <svg class="what-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#888880" stroke-width="0.5"/>
+          <path d="M10 6L6 10M6 6l4 4" stroke="#888880" stroke-width="0.7" stroke-linecap="round"/>
+        </svg>
+        <p>Coaching, mentorship, or directive advice — we interpret, we do not prescribe</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SERVICES -->
+<section class="services-section" id="services">
+  <div class="services-header">
+    <div class="reveal">
+      <div class="section-label">Services</div>
+      <h2>Four tiers of analysis. One system.</h2>
+    </div>
+    <p class="reveal" style="padding-top: 40px;">Each service tier corresponds to a different depth of inquiry — from a focused question to a comprehensive mapping of recurring patterns across time.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-type">Tier 01</div>
+      <div class="service-name">Quick<br>Signal</div>
+      <p class="service-desc">One focused question. A single, precise symbolic response. For when the fog is localized.</p>
+      <ul class="service-features">
+        <li>Single question analysis</li>
+        <li>Written response within 48h</li>
+        <li>1–2 symbolic frameworks</li>
+        <li>No birth data required</li>
+      </ul>
+      <div class="service-price"><span class="currency">$</span>60</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-type">Tier 02</div>
+      <div class="service-name">Clarity<br>Session</div>
+      <p class="service-desc">Multi-layer analysis of a situation or decision. When the question is clear but the answer isn't.</p>
+      <ul class="service-features">
+        <li>Situation + question analysis</li>
+        <li>3–4 symbolic frameworks</li>
+        <li>Decision architecture map</li>
+        <li>Follow-up question included</li>
+      </ul>
+      <div class="service-price"><span class="currency">$</span>180</div>
+    </div>
+    <div class="service-card featured reveal">
+      <div class="service-type">Tier 03 — Deep Work</div>
+      <div class="service-name">Pattern<br>Reading</div>
+      <p class="service-desc">Comprehensive analysis of recurring patterns, decision history, and directional architecture.</p>
+      <ul class="service-features">
+        <li>Full symbolic spread</li>
+        <li>Zi Wei Dou Shu chart included</li>
+        <li>Pattern mapping document</li>
+        <li>Two follow-up exchanges</li>
+        <li>PDF report delivered</li>
+      </ul>
+      <div class="service-price"><span class="currency">$</span>480</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-type">Tier 04</div>
+      <div class="service-name">Open<br>Offer</div>
+      <p class="service-desc">You propose the price. Minimum $1. We decide whether to accept, counter, or decline — and we're curious what a million-dollar question looks like.</p>
+      <ul class="service-features">
+        <li>Any service scope</li>
+        <li>Admin review within 24h</li>
+        <li>Accept / reject / counteroffer</li>
+        <li>No upper limit</li>
+      </ul>
+      <div class="service-price" style="font-style: normal; font-size: 18px; letter-spacing: 0.04em; color: var(--ink-faint);">Your number</div>
+    </div>
+  </div>
+  <div style="margin-top: 16px; padding: 16px; background: rgba(196,206,72,0.12); border-left: 2px solid var(--lime);">
+    <p style="font-size: 11px; color: var(--ink-dim); letter-spacing: 0.06em;">Urgency surcharge: All tiers may be requested at 2× price for 24-hour delivery. Select "urgent" during submission.</p>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section" id="process">
+  <div class="section-label">How it works</div>
+  <div class="services-header" style="margin-bottom: 0;">
+    <div class="reveal">
+      <h2>Five steps from<br>submission to clarity.</h2>
+    </div>
+  </div>
+  <div class="process-steps reveal">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Submit</div>
+      <p class="step-desc">Describe your situation, question, and context. No minimum or maximum length.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Receive</div>
+      <p class="step-desc">Confirmation email with case number and estimated response window.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Analyze</div>
+      <p class="step-desc">Your submission is read and analyzed using the appropriate symbolic systems.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-title">Respond</div>
+      <p class="step-desc">Written response delivered to your dashboard and email within the stated window.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">05</div>
+      <div class="step-title">Follow-up</div>
+      <p class="step-desc">Depending on tier, follow-up questions may be submitted through the secure thread.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="section-label">Responses</div>
+  <div class="testimonials-grid">
+    <div class="testimonial reveal">
+      <p class="testimonial-text">"It didn't tell me what to do. It showed me what I was actually choosing between — which I hadn't seen clearly until it was written out."</p>
+      <div class="testimonial-meta">D.K. — Pattern Reading — Berlin</div>
+    </div>
+    <div class="testimonial reveal">
+      <p class="testimonial-text">"I expected something mystical. What I got was a precise structural analysis of a decision I'd been circling for two years. It helped."</p>
+      <div class="testimonial-meta">Anonymous — Clarity Session</div>
+    </div>
+    <div class="testimonial reveal">
+      <p class="testimonial-text">"The language used — 'pattern,' 'architecture,' 'signal' — made it feel serious. Not therapeutic. Not mystical. Just clear."</p>
+      <div class="testimonial-meta">M. — Quick Signal — Tokyo</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <div class="faq-grid">
+    <div class="faq-left reveal">
+      <div class="section-label">FAQ</div>
+      <h2>Common questions.</h2>
+      <p>If your question is not here, include it in your submission and we will address it directly.</p>
+    </div>
+    <div class="faq-right reveal">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>What symbolic systems do you use?</span>
+          <div class="faq-toggle"></div>
+        </div>
+        <div class="faq-a">Primarily I Ching, Zi Wei Dou Shu, Tarot (as a structural framework, not fortune-telling), and archetypal pattern mapping. The system used depends on the nature of your situation and the information you provide. Birth data, when provided, allows for more precise astrological frameworks. Without it, we use probability-based symbolic synthesis.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>Is this confidential?</span>
+          <div class="faq-toggle"></div>
+        </div>
+        <div class="faq-a">Yes. You may submit under any name — a pseudonym, a number, or nothing at all. Email is collected solely for response delivery. We do not store, sell, or share submission content. Your case is seen only by the analyst handling it.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>What if I disagree with the analysis?</span>
+          <div class="faq-toggle"></div>
+        </div>
+        <div class="faq-a">Disagreement is valid data. The analysis is a perspective, not a verdict. If something resonates as wrong, note that — it often points toward what the real question is. You may submit a follow-up through your case thread.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>What makes the flexible pricing work?</span>
+          <div class="faq-toggle"></div>
+        </div>
+        <div class="faq-a">You name a number — any number above $1. We review the submission and decide whether to accept, decline, or propose a counteroffer. Unusually low offers may be declined. Unusually high offers will be taken seriously. The upper limit is curiosity.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          <span>Is this therapy or medical advice?</span>
+          <div class="faq-toggle"></div>
+        </div>
+        <div class="faq-a">No. This is a reflective and interpretive service. It is not a substitute for licensed mental health care, medical advice, legal counsel, or financial guidance. If you are in crisis, please contact appropriate professional services immediately.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUBMIT -->
+<section class="submit-section" id="submit">
+  <div class="submit-grid">
+    <div class="submit-left">
+      <div class="section-label">Request</div>
+      <h2>Begin a session.</h2>
+      <p>Describe your situation with as much or as little detail as you choose. There is no wrong format. The system adapts to what you bring.</p>
+      <p>After submission, you will receive a case number and an estimated response window. Your response is delivered privately to your email and a secure dashboard thread.</p>
+      <div class="disclaimer">
+        This service provides symbolic interpretation and reflective analysis for educational and contemplative purposes only. All outputs should be understood as perspective and interpretation, not prediction, medical advice, legal counsel, or financial guidance. By submitting, you confirm you understand and accept these terms.
+      </div>
+    </div>
+    <div class="submit-right">
+      <div style="margin-bottom: 20px;">
+        <p style="font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(232,232,226,0.4); margin-bottom: 12px;">Select service tier</p>
+        <div class="service-selector">
+          <button class="service-opt active" onclick="selectService(this, 60)">Quick Signal<span class="opt-price">$60 / $120 urgent</span></button>
+          <button class="service-opt" onclick="selectService(this, 180)">Clarity Session<span class="opt-price">$180 / $360 urgent</span></button>
+          <button class="service-opt" onclick="selectService(this, 480)">Pattern Reading<span class="opt-price">$480 / $960 urgent</span></button>
+          <button class="service-opt" onclick="selectService(this, 0)">Open Offer<span class="opt-price">Name your price</span></button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name / Pseudonym</label>
+          <input type="text" placeholder="Anything works">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="For response delivery only">
+        </div>
+      </div>
+
+      <div class="form-group" id="price-field" style="display:none;">
+        <label>Your proposed price (USD)</label>
+        <input type="number" min="1" placeholder="Minimum $1. No maximum.">
+      </div>
+
+      <div class="form-group">
+        <label>Your situation</label>
+        <textarea placeholder="Describe what you are navigating. Any length. Any format."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Key question (or N/A)</label>
+        <input type="text" placeholder="The most precise version of what you want to understand.">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Urgency</label>
+          <select>
+            <option value="standard">Standard (48h) — Base price</option>
+            <option value="urgent">Urgent (24h) — 2× price</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Birth data (optional)</label>
+          <input type="text" placeholder="Date, time if known, city">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Anything else</label>
+        <input type="text" placeholder="Relevant context, preferred symbolic systems, or constraints.">
+      </div>
+
+      <button class="submit-btn">Submit request →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Signal</div>
+    <div class="footer-sub">Symbolic Reasoning & Clarity System</div>
+    <div style="margin-top: 16px; font-size: 10px; letter-spacing: 0.1em; color: rgba(232,232,226,0.2); max-width: 320px; line-height: 1.6;">For reflective and interpretive purposes only. Not therapy, medical, legal, or financial advice.</div>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Journal</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+function selectService(btn, price) {
+  document.querySelectorAll('.service-opt').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const pf = document.getElementById('price-field');
+  pf.style.display = price === 0 ? 'block' : 'none';
+}
+
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 60);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
